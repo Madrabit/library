@@ -11,19 +11,20 @@ import (
 func main() {
 	id1, err := uuid.NewRandom()
 	if err != nil {
-		log.Fatal("error generate uuid")
+		log.Fatal("error generate uuid %w", err)
 	}
 	id2, err := uuid.NewRandom()
 	if err != nil {
-		log.Fatal("error generate uuid")
+		log.Fatal("error generate uuid %w", err)
+	}
+	now := time.Now().UTC()
+	books := []Book{
+		{ID: id1, Name: "Text1", Author: "AText1", Year: 1990, CreatedAt: now, UpdatedAt: now},
+		{ID: id2, Name: "Text2", Author: "AText2", Year: 2000, CreatedAt: now, UpdatedAt: now},
 	}
 	http.HandleFunc("GET /books", func(w http.ResponseWriter, r *http.Request) {
-		books := []Book{
-			{ID: id1, Name: "Text1", Author: "AText1", CreatedAt: time.Now().UTC()},
-			{ID: id2, Name: "Text2", Author: "AText2", CreatedAt: time.Now().UTC()},
-		}
 		w.Header().Set("Content-Type", "application/json")
-		err = json.NewEncoder(w).Encode(books)
+		err := json.NewEncoder(w).Encode(books)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
