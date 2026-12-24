@@ -33,22 +33,22 @@ func main() {
 	})
 	http.HandleFunc("GET /books/{id}", func(w http.ResponseWriter, r *http.Request) {
 		param := r.PathValue("id")
-		var matchedId uuid.UUID
+		var matchedId bool
 		var book Book
 		id, err := uuid.Parse(param)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
-		for i, b := range books {
+		for _, b := range books {
 			if b.ID == id {
-				matchedId = id
-				book = books[i]
+				matchedId = true
+				book = b
 				break
 			}
 		}
 
-		if matchedId == uuid.Nil {
+		if !matchedId {
 			http.Error(w, "book not found", http.StatusNotFound)
 			return
 		}
