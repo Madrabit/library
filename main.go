@@ -37,7 +37,7 @@ func main() {
 		var book Book
 		id, err := uuid.Parse(param)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
 		for i, b := range books {
@@ -49,13 +49,13 @@ func main() {
 		}
 
 		if matchedId == uuid.Nil {
-			http.Error(w, err.Error(), http.StatusNotFound)
+			http.Error(w, "book not found", http.StatusNotFound)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
 		err = json.NewEncoder(w).Encode(book)
 		if err != nil {
-			http.Error(w, "book not found", http.StatusInternalServerError)
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
