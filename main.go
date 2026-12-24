@@ -32,26 +32,19 @@ func main() {
 
 	})
 	http.HandleFunc("GET /books/{id}", func(w http.ResponseWriter, r *http.Request) {
-		id := r.PathValue("id")
-		err := uuid.Validate(id)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
-			return
-		}
+		param := r.PathValue("id")
 		var matchedId uuid.UUID
 		var book Book
+		id, err := uuid.Parse(param)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 		for i, b := range books {
-			id, err := uuid.Parse(id)
-			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-				return
-			}
-			if err != nil {
-				return
-			}
 			if b.ID == id {
 				matchedId = id
 				book = books[i]
+				break
 			}
 		}
 
@@ -62,7 +55,7 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		err = json.NewEncoder(w).Encode(book)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			http.Error(w, "book not found", http.StatusInternalServerError)
 			return
 		}
 
