@@ -31,5 +31,34 @@ func main() {
 		}
 
 	})
+	http.HandleFunc("GET /books/{id}", func(w http.ResponseWriter, r *http.Request) {
+		param := r.PathValue("id")
+		var matchedId bool
+		var book Book
+		id, err := uuid.Parse(param)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		for _, b := range books {
+			if b.ID == id {
+				matchedId = true
+				book = b
+				break
+			}
+		}
+
+		if !matchedId {
+			http.Error(w, "book not found", http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		err = json.NewEncoder(w).Encode(book)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+	})
 	log.Fatal(http.ListenAndServe(":9090", nil))
 }
